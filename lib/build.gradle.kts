@@ -29,7 +29,9 @@ kotlin {
         minSdk = libs.versions.android.min.sdk.get().toInt()
 
         withJava()
-        withHostTestBuilder {}.configure {}
+        withHostTestBuilder {
+            sourceSetTreeName = "test"
+        }
         withDeviceTestBuilder {
             sourceSetTreeName = "test"
         }
@@ -77,6 +79,12 @@ kotlin {
                 implementation(libs.kotest.runner.junit5)
             }
         }
+
+        getByName("androidHostTest") {
+            dependencies {
+                implementation(libs.kotest.runner.junit5)
+            }
+        }
     }
 
     targets.all {
@@ -100,6 +108,10 @@ detekt {
     allRules = false
     autoCorrect = true
     config.from(rootDir.resolve("config/detekt.yml"))
+}
+
+tasks.withType<Test>().matching { it.name == "testAndroidHostTest" }.configureEach {
+    useJUnitPlatform()
 }
 
 tasks.named<Test>("jvmTest") {
